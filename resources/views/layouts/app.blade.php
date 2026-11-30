@@ -27,7 +27,7 @@
 
             <nav class="space-y-1.5">
                 <a href="{{ route('dashboard.index') }}"
-                   class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('dashboard.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                   class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('dashboard.*', '*.dashboard') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                     Dashboard
                 </a>
 
@@ -35,6 +35,11 @@
                     <a href="{{ route('jadwal-dokter.index') }}"
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('jadwal-dokter.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                         Jadwal Dokter
+                    </a>
+
+                    <a href="{{ route('admin.pasien.index') }}"
+                       class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('admin.pasien.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                        Pasien
                     </a>
                 @endif
 
@@ -100,11 +105,21 @@
                     </div>
                     <div class="leading-tight">
                         <div class="text-xs font-semibold text-slate-900">
-                            {{ auth()->check() ? auth()->user()->name : 'Youhana Aulia Zahwa' }}
+                            {{ auth()->check() ? auth()->user()->nama : 'Youhana Aulia Zahwa' }}
                         </div>
                         <div class="text-[11px] text-slate-500">{{ ucfirst($activeRole) }}</div>
                     </div>
                 </div>
+
+                @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"
+                                class="text-xs font-semibold text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-lg px-3 py-1.5 transition">
+                            Keluar
+                        </button>
+                    </form>
+                @endauth
             </div>
         </header>
 
