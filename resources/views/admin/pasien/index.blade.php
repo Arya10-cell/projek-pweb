@@ -1,80 +1,69 @@
-@extends('admin.pasien.layout')
+@extends('layouts.app')
 
 @section('title', 'Data pasien')
 
 @section('content')
-    <div class="top">
-        <h1>Data pasien</h1>
+@php
+    $btnOutline = 'border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-md transition';
+@endphp
 
-        @unless ($arsip)
-            <a class="btn" href="{{ route('admin.pasien.create') }}">Tambah pasien</a>
-        @endunless
-    </div>
+    {{-- Tabel --}}
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                    <th class="px-5 py-3">No</th>
+                    <th class="px-5 py-3">Nama</th>
+                    <th class="px-5 py-3">Email</th>
+                    <th class="px-5 py-3">No. telepon</th>
+                    <th class="px-5 py-3">Gender</th>
+                    <th class="px-5 py-3">Alamat</th>
+                    <th class="px-5 py-3">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @forelse ($daftarPasien as $p)
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-5 py-3">{{ $loop->iteration }}</td>
+                        <td class="px-5 py-3 font-medium text-slate-900">{{ $p->nama }}</td>
+                        <td class="px-5 py-3">{{ $p->email }}</td>
+                        <td class="px-5 py-3">{{ $p->no_telepon ?? '-' }}</td>
+                        <td class="px-5 py-3">{{ $p->jenis_kelamin }}</td>
+                        <td class="px-5 py-3">{{ \Illuminate\Support\Str::limit($p->alamat ?? '-', 40) }}</td>
+                        <td class="px-5 py-3">
+                            <div class="flex items-center gap-1.5">
+                                @if ($arsip)
+                                    <form method="POST" action="{{ route('admin.pasien.restore', $p->id_user) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="{{ $btnOutline }} px-2.5 py-1 text-xs">Pulihkan</button>
+                                    </form>
+                                @else
+                                    <a class="{{ $btnOutline }} px-2.5 py-1 text-xs"
+                                       href="{{ route('admin.pasien.edit', $p) }}">Edit</a>
 
-    <div class="card">
-        <div class="tabs">
-            <a href="{{ route('admin.pasien.index') }}" class="{{ $arsip ? '' : 'active' }}">Aktif</a>
-            <a href="{{ route('admin.pasien.index', ['arsip' => 1]) }}" class="{{ $arsip ? 'active' : '' }}">Arsip</a>
-        </div>
-
-        <form class="search" method="GET" action="{{ route('admin.pasien.index') }}">
-            @if ($arsip) <input type="hidden" name="arsip" value="1"> @endif
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama atau email">
-            <button type="submit" class="btn btn-outline">Cari</button>
-        </form>
-
-        <div class="table-scroll">
-            <table>
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Nama</th>
-                        <th>Email</th>
-                        <th>No. telepon</th>
-                        <th>Gender</th>
-                        <th>Alamat</th>
-                        <th>Aksi</th>
+                                    <form method="POST" action="{{ route('admin.pasien.destroy', $p) }}"
+                                          onsubmit="return confirm('Hapus pasien ini? Riwayat pendaftarannya tetap tersimpan.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="border border-red-200 text-red-600 hover:bg-red-50 font-semibold rounded-md px-2.5 py-1 text-xs transition">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse ($daftarPasien as $p)
-                        <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $p->nama }}</td>
-                            <td>{{ $p->email }}</td>
-                            <td>{{ $p->no_telepon ?? '-' }}</td>
-                            <td>{{ $p->jenis_kelamin }}</td>
-                            <td>{{ \Illuminate\Support\Str::limit($p->alamat ?? '-', 40) }}</td>
-                            <td>
-                                <div class="aksi">
-                                    @if ($arsip)
-                                        <form method="POST" action="{{ route('admin.pasien.restore', $p->id_user) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="btn btn-outline btn-sm">Pulihkan</button>
-                                        </form>
-                                    @else
-                                        <a class="btn btn-outline btn-sm" href="{{ route('admin.pasien.edit', $p) }}">Edit</a>
-
-                                        <form method="POST" action="{{ route('admin.pasien.destroy', $p) }}"
-                                              onsubmit="return confirm('Hapus pasien ini? Riwayat pendaftarannya tetap tersimpan.')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                        </form>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="kosong">
-                                {{ $arsip ? 'Arsip masih kosong.' : 'Belum ada data pasien. Tambahkan pasien pertama.' }}
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center text-slate-500 py-8">
+                            {{ $arsip ? 'Arsip masih kosong.' : 'Belum ada data pasien. Tambahkan pasien pertama.' }}
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
+</div>
 @endsection

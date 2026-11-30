@@ -6,7 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Antrean extends Model
 {
-     protected $table = 'antrean';
+    // Konstanta status antrean
+    public const MENUNGGU  = 'menunggu';
+    public const DIPANGGIL = 'dipanggil';
+    public const SELESAI   = 'selesai';
+    public const BATAL     = 'batal';
+
+    protected $table = 'antrean';
     protected $primaryKey = 'id_antrean';
 
     protected $fillable = [
@@ -28,5 +34,10 @@ class Antrean extends Model
     public function pendaftaran()
     {
         return $this->belongsTo(Pendaftaran::class, 'id_pendaftaran', 'id_pendaftaran');
+    }
+
+    public function scopeDenganDetail($query)
+    {
+        return $query->with('pendaftaran');
     }
 }

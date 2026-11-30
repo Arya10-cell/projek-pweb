@@ -41,9 +41,19 @@
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('admin.pasien.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                         Pasien
                     </a>
+
+                    <a href="{{ route('poli.index') }}"
+                       class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('poli.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                        Poli
+                    </a>
                 @endif
 
                 @if (in_array($activeRole, ['admin', 'dokter']))
+                    <a href="{{ route('antrean.index') }}"
+                       class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('antrean.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                        Antrean
+                    </a>
+
                     <a href="{{ route('laporan.index') }}"
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('laporan.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                         Laporan
