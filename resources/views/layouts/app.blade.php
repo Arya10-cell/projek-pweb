@@ -32,6 +32,11 @@
                 </a>
 
                 @if ($activeRole === 'admin')
+                    <a href="{{ route('admin.dokter.index') }}"
+                       class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('admin.dokter.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                        Dokter
+                    </a>
+
                     <a href="{{ route('jadwal-dokter.index') }}"
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('jadwal-dokter.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                         Jadwal Dokter
@@ -48,6 +53,22 @@
                     </a>
                 @endif
 
+                                @if ($activeRole === 'pasien')
+                    @if (Route::has('pasien.daftar.create'))
+                        <a href="{{ route('pasien.daftar.create') }}"
+                           class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('pasien.daftar.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                            Daftar Berobat
+                        </a>
+                    @endif
+
+                    @if (Route::has('pasien.riwayat'))
+                        <a href="{{ route('pasien.riwayat') }}"
+                           class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('pasien.riwayat') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                            Riwayat Kunjungan
+                        </a>
+                    @endif
+                @endif
+                
                 @if (in_array($activeRole, ['admin', 'dokter']))
                     <a href="{{ route('antrean.index') }}"
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('antrean.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">

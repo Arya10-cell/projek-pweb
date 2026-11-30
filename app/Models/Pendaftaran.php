@@ -39,4 +39,12 @@ class Pendaftaran extends Model
     {
         return $this->hasOne(Antrean::class, 'id_pendaftaran', 'id_pendaftaran');
     }
+
+    public const STATUS = [
+    'menunggu'  => 'Menunggu',
+    'dipanggil' => 'Dipanggil',
+    'selesai'   => 'Selesai',
+    'batal'     => 'Batal',
+];
+
 }
