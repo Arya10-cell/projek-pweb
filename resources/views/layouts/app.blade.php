@@ -53,7 +53,7 @@
                     </a>
                 @endif
 
-                                @if ($activeRole === 'pasien')
+                @if ($activeRole === 'pasien')
                     @if (Route::has('pasien.daftar.create'))
                         <a href="{{ route('pasien.daftar.create') }}"
                            class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('pasien.daftar.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
@@ -68,7 +68,14 @@
                         </a>
                     @endif
                 @endif
-                
+
+                @if ($activeRole === 'dokter')
+                    <a href="{{ route('dokter.jadwal.index') }}"
+                       class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('dokter.jadwal.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                        Persetujuan Jadwal
+                    </a>
+                @endif
+
                 @if (in_array($activeRole, ['admin', 'dokter']))
                     <a href="{{ route('antrean.index') }}"
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('antrean.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
@@ -167,6 +174,3 @@
                 if (input) input.focus();
             }
         });
-    </script>
-</body>
-</html>

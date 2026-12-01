@@ -9,6 +9,7 @@ use App\Http\Controllers\PasienController;
 use App\Http\Controllers\PoliController;
 use App\Http\Controllers\DokterController;
 use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\PersetujuanJadwalController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -27,6 +28,14 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('role:dokter')->prefix('dokter')->name('dokter.')->group(function () {
+    Route::get('/jadwal', [PersetujuanJadwalController::class, 'index'])->name('jadwal.index');
+    Route::patch('/jadwal/{id}/setujui', [PersetujuanJadwalController::class, 'setujui'])
+        ->name('jadwal.setujui')->whereNumber('id');
+    Route::patch('/jadwal/{id}/tolak', [PersetujuanJadwalController::class, 'tolak'])
+        ->name('jadwal.tolak')->whereNumber('id');
+});
 
     // /dashboard -> dashboard sesuai role
     Route::get('/dashboard', fn () => redirect('/' . auth()->user()->role . '/dashboard'))
