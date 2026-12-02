@@ -18,7 +18,7 @@ class AntreanController extends Controller
 
         $antrean = Antrean::denganDetail()
             ->whereDate('antrean.tanggal_antrean', $tanggal)
-            ->when($request->poli, fn ($q, $poli) => $q->where('jadwal_dokter.id_poli', $poli))
+            ->when($request->poli, fn ($q, $poli) => $q->whereHas('pendaftaran.jadwal', fn ($j) => $j->where('id_poli', $poli)))
             ->when($request->status, fn ($q, $status) => $q->where('antrean.status_antrean', $status))
             ->orderBy('poli.nama_poli')
             ->orderBy('antrean.nomor_antrean')
