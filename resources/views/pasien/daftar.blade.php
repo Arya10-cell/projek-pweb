@@ -1,4 +1,4 @@
-@extends('layouts.klinik')
+@extends('layouts.app')
 
 @section('title', 'Daftar Berobat - AntriNik')
 
