@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Antrean;
+use App\Models\Pendaftaran;
 use App\Models\Poli;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ class AntreanController extends Controller
 
         $antrean = Antrean::denganDetail()
             ->whereDate('antrean.tanggal_antrean', $tanggal)
-            ->when($request->poli, fn ($q, $poli) => $q->whereHas('pendaftaran.jadwal', fn ($j) => $j->where('id_poli', $poli)))
+            ->when($request->poli, fn ($q, $poli) => $q->where('jadwal_dokter.id_poli', $poli))
             ->when($request->status, fn ($q, $status) => $q->where('antrean.status_antrean', $status))
             ->orderBy('poli.nama_poli')
             ->orderBy('antrean.nomor_antrean')
@@ -36,31 +37,33 @@ class AntreanController extends Controller
         return view('antrean.index', compact('antrean', 'dipanggil', 'daftarPoli', 'tanggal'));
     }
 
-    /** Pendaftaran yang belum punya nomor antrean. */
-    public function create()
-    {
-        $pendaftaran = DB::table('pendaftaran')
-            ->leftJoin('antrean', 'antrean.id_pendaftaran', '=', 'pendaftaran.id_pendaftaran')
-            ->join('user', 'pendaftaran.id_user', '=', 'user.id_user')
-            ->join('jadwal_dokter', 'pendaftaran.id_jadwal', '=', 'jadwal_dokter.id_jadwal')
-            ->join('dokter', 'jadwal_dokter.id_dokter', '=', 'dokter.id_dokter')
-            ->join('poli', 'jadwal_dokter.id_poli', '=', 'poli.id_poli')
-            ->whereNull('antrean.id_antrean')
-            ->whereDate('pendaftaran.tanggal_kunjungan', '>=', now()->toDateString())
-            ->orderBy('pendaftaran.tanggal_kunjungan')
-            ->orderBy('pendaftaran.id_pendaftaran')
-            ->select(
-                'pendaftaran.id_pendaftaran',
-                'pendaftaran.tanggal_kunjungan',
-                'pendaftaran.keluhan',
-                'user.nama as nama_pasien',
-                'dokter.nama_dokter',
-                'poli.nama_poli'
-            )
-            ->paginate(15);
+   
+   public function create()
+{
+    $pendaftaran = DB::table('pendaftaran')
+        ->leftJoin('antrean', 'antrean.id_pendaftaran', '=', 'pendaftaran.id_pendaftaran')
+        ->join('user', 'pendaftaran.id_user', '=', 'user.id_user')
+        ->join('jadwal_dokter', 'pendaftaran.id_jadwal', '=', 'jadwal_dokter.id_jadwal')
+        ->join('dokter', 'jadwal_dokter.id_dokter', '=', 'dokter.id_dokter')
+        ->join('user as user_dokter', 'dokter.id_user', '=', 'user_dokter.id_user')
+        ->join('poli', 'jadwal_dokter.id_poli', '=', 'poli.id_poli')
+        ->whereNull('antrean.id_antrean')
+        ->where('pendaftaran.status_pendaftaran', '!=', Pendaftaran::BATAL)
+        ->whereDate('pendaftaran.tanggal_kunjungan', '>=', today())
+        ->orderBy('pendaftaran.tanggal_kunjungan')
+        ->orderBy('pendaftaran.id_pendaftaran')
+        ->select(
+            'pendaftaran.id_pendaftaran',
+            'pendaftaran.tanggal_kunjungan',
+            'pendaftaran.keluhan',
+            'user.nama as nama_pasien',
+            'user_dokter.nama as nama_dokter',
+            'poli.nama_poli'
+        )
+        ->paginate(15);
 
-        return view('antrean.create', compact('pendaftaran'));
-    }
+    return view('antrean.create', compact('pendaftaran'));
+}
 
     /** Terbitkan nomor antrean. */
     public function store(Request $request)
@@ -99,7 +102,7 @@ class AntreanController extends Controller
             return back()->with('error', 'Hanya antrean berstatus menunggu yang bisa dipanggil.');
         }
 
-        $this->ubahStatus($antrean->id_antrean, Antrean::DIPANGGIL);
+        $this->ubahStatus($antrean, Antrean::DIPANGGIL);
 
         return back()->with('success', "Antrean nomor {$antrean->nomor_antrean} dipanggil.");
     }
@@ -122,12 +125,12 @@ class AntreanController extends Controller
             return back()->with('error', 'Tidak ada antrean menunggu di poli ini untuk hari ini.');
         }
 
-        $this->ubahStatus($berikutnya->id_antrean, Antrean::DIPANGGIL);
+        $this->ubahStatus(Antrean::findOrFail($berikutnya->id_antrean), Antrean::DIPANGGIL);
 
         return back()->with('success', "Antrean nomor {$berikutnya->nomor_antrean} ({$berikutnya->nama_poli}) dipanggil.");
     }
 
-    /** Ubah status: menunggu, dipanggil, selesai, batal. */
+    /** Ubah status: menunggu, dipanggil, selesai, dilewati. */
     public function updateStatus(Request $request, int $id)
     {
         $data = $request->validate([
@@ -135,19 +138,14 @@ class AntreanController extends Controller
         ]);
 
         $antrean = Antrean::findOrFail($id);
-        $this->ubahStatus($antrean->id_antrean, $data['status']);
+        $this->ubahStatus($antrean, $data['status']);
 
         return back()->with('success', "Status antrean nomor {$antrean->nomor_antrean} menjadi {$data['status']}.");
     }
 
-    private function ubahStatus(int $id, string $status): void
+    // Status pendaftaran ikut berubah supaya dokter & pasien melihat status yang sama
+    private function ubahStatus(Antrean $antrean, string $status): void
     {
-        $nilai = ['status_antrean' => $status];
-
-        if ($status === Antrean::DIPANGGIL) {
-            $nilai['waktu_dipanggil'] = now();
-        }
-
-        Antrean::whereKey($id)->update($nilai);
+        $antrean->ubahStatus($status);
     }
 }

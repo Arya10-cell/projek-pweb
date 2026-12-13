@@ -1,4 +1,4 @@
-@extends('admin.pasien.layout')
+@extends('layouts.app')
 
 @section('title', 'Tambah pasien')
 

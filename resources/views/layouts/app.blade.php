@@ -47,6 +47,11 @@
                         Pasien
                     </a>
 
+                    <a href="{{ route('admin.pendaftaran.create') }}"
+                       class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('admin.pendaftaran.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                       Daftarkan Berobat
+                    </a>
+
                     <a href="{{ route('poli.index') }}"
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('poli.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                         Poli
@@ -74,14 +79,21 @@
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('dokter.jadwal.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                         Persetujuan Jadwal
                     </a>
+
+                    <a href="{{ route('dokter.pasien.index') }}"
+                       class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('dokter.pasien.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
+                        Pasien Saya
+                    </a>
                 @endif
 
-                @if (in_array($activeRole, ['admin', 'dokter']))
+                @if ($activeRole === 'admin')
                     <a href="{{ route('antrean.index') }}"
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('antrean.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                         Antrean
                     </a>
+                @endif
 
+                @if (in_array($activeRole, ['admin', 'dokter']))
                     <a href="{{ route('laporan.index') }}"
                        class="block px-3.5 py-2.5 rounded-lg font-medium transition {{ request()->routeIs('laporan.*') ? 'bg-[#5a84f2] text-white font-semibold' : 'text-indigo-100 hover:bg-white/10' }}">
                         Laporan
@@ -162,8 +174,15 @@
         </header>
 
         <main class="p-6 print:p-0">
-            @yield('content')
-        </main>
+    @if (session('success'))
+        <div class="mb-5 px-4 py-3 rounded-lg bg-green-50 border border-green-200 text-green-800 text-xs font-medium">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="mb-5 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium">{{ session('error') }}</div>
+    @endif
+
+    @yield('content')
+</main>
     </div>
 
     <script>

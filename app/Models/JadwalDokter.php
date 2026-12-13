@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
 class JadwalDokter extends Model
@@ -20,6 +21,9 @@ class JadwalDokter extends Model
         'disetujui_pada',
         'alasan_penolakan',
     ];
+
+    /** Urutan sesuai Carbon::dayOfWeek (0 = Minggu), sama dengan enum kolom hari. */
+    public const HARI = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
 
     protected function casts(): array
     {
@@ -70,5 +74,38 @@ class JadwalDokter extends Model
     public function scopeDisetujui($query)
     {
         return $query->where('status_persetujuan', 'disetujui');
+    }
+
+    // Jadwal yang boleh dipilih untuk pendaftaran: sudah disetujui dan dokternya aktif
+    public function scopeBisaDidaftar($query)
+    {
+        return $query->disetujui()->whereHas('dokter', fn ($q) => $q->where('status', 'aktif'));
+    }
+
+    /** Nama hari (format tabel) dari sebuah tanggal. */
+    public static function hariDari(CarbonInterface $tanggal): string
+    {
+        return self::HARI[$tanggal->dayOfWeek];
+    }
+
+    /** Apakah jadwal ini berlaku di tanggal tersebut. */
+    public function berlakuPada(CarbonInterface $tanggal): bool
+    {
+        return strtolower($this->hari) === self::hariDari($tanggal);
+    }
+
+    /** Jumlah pendaftaran yang masih memakai kuota (selain yang batal). */
+    public function jumlahTerisi(string $tanggal): int
+    {
+        return $this->pendaftaran()
+            ->whereDate('tanggal_kunjungan', $tanggal)
+            ->where('status_pendaftaran', '!=', Pendaftaran::BATAL)
+            ->count();
+    }
+
+    /** Contoh: "Senin, 08:00–12:00". */
+    public function getLabelWaktuAttribute(): string
+    {
+        return ucfirst($this->hari) . ', ' . substr($this->jam_mulai, 0, 5) . '–' . substr($this->jam_selesai, 0, 5);
     }
 }

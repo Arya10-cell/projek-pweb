@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Antrean;
 use App\Models\JadwalDokter;
 use App\Models\Pendaftaran;
 use App\Models\Poli;
@@ -22,7 +23,7 @@ class PendaftaranController extends Controller
 
         $daftarJadwal = JadwalDokter::query()
             ->with(['dokter.user', 'poli'])
-            ->whereHas('dokter', fn ($q) => $q->where('status', 'aktif'))
+            ->bisaDidaftar()
             ->get()
             ->sortBy(fn ($j) => [array_search($j->hari, ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu']), $j->jam_mulai])
             ->values();
@@ -55,6 +56,10 @@ class PendaftaranController extends Controller
 
             if ($jadwal->dokter?->status !== 'aktif') {
                 return ['id_jadwal', 'Dokter pada jadwal ini sedang tidak aktif.'];
+            }
+
+            if ($jadwal->status_persetujuan !== 'disetujui') {
+                return ['id_jadwal', 'Jadwal ini belum disetujui dokter.'];
             }
 
             if (! $jadwal->berlakuPada($tanggal)) {
@@ -116,7 +121,7 @@ class PendaftaranController extends Controller
             $pendaftaran->update(['status_pendaftaran' => Pendaftaran::BATAL]);
 
             // Kalau nomor antrean sudah terbit, tandai dilewati supaya tidak dipanggil
-            $pendaftaran->antrean?->update(['status_antrean' => 'dilewati']);
+            $pendaftaran->antrean?->update(['status_antrean' => Antrean::DILEWATI]);
         });
 
         return back()->with('success', 'Pendaftaran berhasil dibatalkan.');

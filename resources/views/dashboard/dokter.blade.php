@@ -10,23 +10,15 @@
             @if ($dokterAktif)
                 {{ $dokterAktif->nama_dokter }} — {{ $dokterAktif->spesialisasi ?? 'Dokter Umum' }}
             @else
-                Belum ada data dokter di database.
+                Akun ini belum terhubung dengan data dokter. Hubungi admin.
             @endif
         </p>
     </div>
 
-    @if ($semuaDokter->count() > 1)
-        <form action="{{ route('dashboard.index') }}" method="GET">
-            <select name="dokter_id" onchange="this.form.submit()"
-                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-white text-slate-700">
-                @foreach ($semuaDokter as $d)
-                    <option value="{{ $d->id_dokter }}" {{ ($dokterAktif->id_dokter ?? null) == $d->id_dokter ? 'selected' : '' }}>
-                        Lihat sebagai: {{ $d->nama_dokter }}
-                    </option>
-                @endforeach
-            </select>
-        </form>
-    @endif
+    <a href="{{ route('dokter.pasien.index') }}"
+       class="px-3.5 py-1.5 bg-[#1d3584] hover:bg-[#2d49a3] text-white rounded-lg text-xs font-semibold">
+        Lihat Pasien Hari Ini
+    </a>
 </div>
 
 <div class="bg-white border border-slate-200 rounded-xl p-5">

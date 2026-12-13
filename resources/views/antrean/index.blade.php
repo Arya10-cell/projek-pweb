@@ -7,7 +7,7 @@
         'menunggu'  => 'bg-amber-100 text-amber-700',
         'dipanggil' => 'bg-sky-100 text-sky-700',
         'selesai'   => 'bg-emerald-100 text-emerald-700',
-        'batal'     => 'bg-red-100 text-red-700',
+        'dilewati'  => 'bg-red-100 text-red-700',
     ];
     $input = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-600';
 @endphp
@@ -55,7 +55,7 @@
             <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
             <select name="status" class="{{ $input }}">
                 <option value="">Semua status</option>
-                @foreach (['menunggu', 'dipanggil', 'selesai', 'batal'] as $s)
+                @foreach (['menunggu', 'dipanggil', 'selesai', 'dilewati'] as $s)
                     <option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>
                 @endforeach
             </select>
@@ -136,7 +136,7 @@
                                     <form action="{{ route('antrean.status', $item->id_antrean) }}" method="POST"
                                           onsubmit="return confirm('Batalkan antrean nomor {{ $item->nomor_antrean }}?')">
                                         @csrf @method('PATCH')
-                                        <input type="hidden" name="status" value="batal">
+                                        <input type="hidden" name="status" value="dilewati">
                                         <button class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-md px-2.5 py-1">Batal</button>
                                     </form>
                                 @endif

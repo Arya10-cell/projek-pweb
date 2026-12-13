@@ -10,16 +10,13 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (! in_array($request->user()->role, $roles)) {
+        $user = $request->user();
+
+        $userRole = strtolower(trim((string) $user?->role));
+        $allowed  = array_map(fn ($r) => strtolower(trim($r)), $roles);
+
+        if (! $user || ! in_array($userRole, $allowed, true)) {
             abort(403, 'Anda tidak punya akses ke halaman ini.');
-
-    Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
-
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
-});
         }
 
         return $next($request);

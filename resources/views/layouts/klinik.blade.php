@@ -22,7 +22,7 @@
             ['Data Dokter', 'admin.dokter.index', 'admin.dokter.*', ['admin']],
             ['Data Pasien', 'admin.pasien.index', 'admin.pasien.*', ['admin']],
             ['Jadwal Dokter', 'jadwal-dokter.index', 'jadwal-dokter.*', ['admin']],
-            ['Antrean', 'antrean.index', 'antrean.*', ['admin', 'dokter']],
+            ['Antrean', 'antrean.index', 'antrean.*', ['admin']],
             ['Laporan', 'laporan.index', 'laporan.*', ['admin', 'dokter']],
             ['Daftar Berobat', 'pasien.daftar.create', 'pasien.daftar.*', ['pasien']],
             ['Riwayat Kunjungan', 'pasien.riwayat', 'pasien.riwayat', ['pasien']],

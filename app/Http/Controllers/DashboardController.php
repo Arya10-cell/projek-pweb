@@ -34,14 +34,11 @@ class DashboardController extends Controller
 
     private function dokterDashboard(Request $request)
     {
-        $search = $request->query('q');$semuaDokter = Dokter::all();
-        $dokterId =$request->query('dokter_id');
+        $search = $request->query('q');
 
-        if (!$dokterId &&$semuaDokter->isNotEmpty()) {
-            $dokterId =$semuaDokter->first()->id_dokter;
-        }
-
-        $dokterAktif = $dokterId ? Dokter::find($dokterId) : null;
+        // Selalu pakai data dokter milik akun yang sedang login
+        $dokterAktif = Dokter::where('id_user', auth()->id())->first();
+        $dokterId = $dokterAktif?->id_dokter;
 
         $jadwals =$dokterId
             ? JadwalDokter::with(['dokter', 'poli'])->where('id_dokter', $dokterId)->get()
@@ -58,7 +55,6 @@ class DashboardController extends Controller
         }
 
         return view('dashboard.dokter', [
-            'semuaDokter' => $semuaDokter,
             'dokterAktif' => $dokterAktif,
             'jadwals'     => $jadwals,
             'search'      => $search,
