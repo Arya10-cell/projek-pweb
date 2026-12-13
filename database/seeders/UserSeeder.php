@@ -25,6 +25,15 @@ class UserSeeder extends Seeder
                 'role' => 'admin',
             ],
             [
+                'nama' => 'Athanv',
+                'email' => 'Athanv@gmail.com',
+                'password' => Hash::make('password'),
+                'no_telepon' => '081234567890',
+                'alamat' => 'Jl.Jawa No. 2',
+                'jenis_kelamin' => 'Laki-laki',
+                'role' => 'admin',
+            ],
+            [
                 'nama' => 'Siti',
                 'email' => 'pasien@gmail.com',
                 'password' => Hash::make('password'),

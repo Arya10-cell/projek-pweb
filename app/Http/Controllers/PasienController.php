@@ -29,7 +29,8 @@ class PasienController extends Controller
                 });
             })
             ->orderBy('nama')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.pasien.index', compact('daftarPasien', 'arsip'));
     }
@@ -43,13 +44,7 @@ class PasienController extends Controller
     // CREATE: simpan (password dibuat otomatis)
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:user,email'],
-            'no_telepon' => ['nullable', 'string', 'max:20'],
-            'alamat' => ['nullable', 'string'],
-            'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
-        ]);
+        $data = $this->validasi($request);
 
         $passwordSementara = Str::random(8);
 
@@ -75,13 +70,7 @@ class PasienController extends Controller
     {
         $this->pastikanPasien($pasien);
 
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', Rule::unique('user', 'email')->ignore($pasien->id_user, 'id_user')],
-            'no_telepon' => ['nullable', 'string', 'max:20'],
-            'alamat' => ['nullable', 'string'],
-            'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
-        ]);
+        $data = $this->validasi($request, $pasien);
 
         $pasien->update($data);
 
@@ -108,6 +97,36 @@ class PasienController extends Controller
 
         return redirect()->route('admin.pasien.index', ['arsip' => 1])
             ->with('success', 'Pasien berhasil dipulihkan.');
+    }
+
+    private function validasi(Request $request, ?User $pasien = null): array
+    {
+        $emailUnik = Rule::unique('user', 'email');
+        if ($pasien) {
+            $emailUnik->ignore($pasien->id_user, 'id_user');
+        }
+
+        return $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', $emailUnik],
+            // Hanya angka (disimpan sebagai teks agar angka 0 di depan tidak hilang)
+            'no_telepon' => ['nullable', 'digits_between:9,15'],
+            'alamat' => ['required', 'string'],
+            'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah dipakai akun lain.',
+            'no_telepon.digits_between' => 'No. telepon hanya boleh berisi angka (9 sampai 15 digit).',
+            'in' => ':attribute tidak valid.',
+            'max' => ':attribute terlalu panjang.',
+        ], [
+            'nama' => 'Nama',
+            'email' => 'Email',
+            'no_telepon' => 'No. telepon',
+            'alamat' => 'Alamat',
+            'jenis_kelamin' => 'Jenis kelamin',
+        ]);
     }
 
     // Cegah admin mengubah akun non-pasien lewat URL

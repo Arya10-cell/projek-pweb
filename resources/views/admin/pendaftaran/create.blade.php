@@ -7,8 +7,11 @@
 
     {{-- Header --}}
     <div class="mb-6">
-        <a href="{{ route('admin.pasien.index') }}" class="text-xs text-slate-500 hover:text-[#1d3584]">&#8249; Kembali ke daftar pasien</a>
-        <h1 class="text-2xl font-bold text-slate-900 mt-2">Daftarkan Pasien Berobat</h1>
+        <a href="{{ route('admin.pasien.index') }}"
+           class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">
+            <span>&#8249;</span> Kembali ke daftar pasien
+        </a>
+        <h1 class="text-2xl font-bold text-slate-900 mt-4">Daftarkan Pasien Berobat</h1>
         <p class="text-slate-500 mt-1">Pilih pasien dan jadwal dokter, lalu tentukan tanggal kunjungan.</p>
     </div>
 

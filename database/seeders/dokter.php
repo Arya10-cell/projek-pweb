@@ -9,10 +9,6 @@ use Illuminate\Support\Facades\Hash;
 
 class dokter extends Seeder
 {
-    /**
-     * Setiap dokter punya akun login (role dokter) + satu baris di tabel dokter.
-     * Password semua akun dokter: password
-     */
     public function run(): void
     {
         $daftar = [

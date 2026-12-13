@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
 {
+    // Lewati kalau kolomnya sudah ada (mis. sudah dibuat di create_user_table)
+    if (Schema::hasColumn('user', 'deleted_at')) {
+        return;
+    }
+
     Schema::table('user', function (Blueprint $table) {
         $table->softDeletes();
     });
