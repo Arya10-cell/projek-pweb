@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model; 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 
 class Pendaftaran extends Model
 {
@@ -15,6 +16,7 @@ class Pendaftaran extends Model
         'tanggal_pendaftaran',
         'status_pendaftaran',
         'tanggal_kunjungan',
+        'keluhan',
     ];
 
     protected function casts(): array
@@ -25,9 +27,16 @@ class Pendaftaran extends Model
         ];
     }
 
+    public const STATUS = [
+        'menunggu'  => 'Menunggu',
+        'dipanggil' => 'Dipanggil',
+        'selesai'   => 'Selesai',
+        'batal'     => 'Batal',
+    ];
+
     public function user()
     {
-       return $this->belongsTo(User::class, 'id_user', 'id_user')->withTrashed();
+        return $this->belongsTo(User::class, 'id_user', 'id_user')->withTrashed();
     }
 
     public function jadwal()
@@ -40,11 +49,21 @@ class Pendaftaran extends Model
         return $this->hasOne(Antrean::class, 'id_pendaftaran', 'id_pendaftaran');
     }
 
-    public const STATUS = [
-    'menunggu'  => 'Menunggu',
-    'dipanggil' => 'Dipanggil',
-    'selesai'   => 'Selesai',
-    'batal'     => 'Batal',
-];
+    /**
+     * Pendaftaran hanya boleh dibatalkan selama statusnya masih "menunggu"
+     * dan tanggal kunjungannya belum lewat.
+     */
+    public function bisaDibatalkan(): bool
+    {
+        if (strtolower(trim((string) $this->status_pendaftaran)) !== 'menunggu') {
+            return false;
+        }
 
+        if ($this->tanggal_kunjungan
+            && Carbon::parse($this->tanggal_kunjungan)->startOfDay()->lt(today())) {
+            return false;
+        }
+
+        return true;
+    }
 }

@@ -10,6 +10,7 @@ use App\Http\Controllers\PasienController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PersetujuanJadwalController;
 use App\Http\Controllers\PoliController;
+use App\Http\Controllers\AdminPendaftaranController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -40,15 +41,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
         Route::prefix('admin')->name('admin.')->group(function () {
-            Route::resource('dokter', DokterController::class)->except(['show']);   // Dinar
+            Route::resource('dokter', DokterController::class)->except(['show']);   
             Route::patch('pasien/{id}/restore', [PasienController::class, 'restore'])->name('pasien.restore');
             Route::resource('pasien', PasienController::class)->except(['show']);   // Arya
         });
 
-        Route::resource('jadwal-dokter', JadwalDokterController::class);            // Wawa
+        Route::resource('jadwal-dokter', JadwalDokterController::class);
+        Route::get('admin/pendaftaran/create', [AdminPendaftaranController::class, 'create'])->name('admin.pendaftaran.create');
+        Route::post('admin/pendaftaran', [AdminPendaftaranController::class, 'store'])->name('admin.pendaftaran.store');            
         Route::resource('poli', PoliController::class)
             ->except(['show'])
-            ->parameters(['poli' => 'poli']);                                       // Ipit
+            ->parameters(['poli' => 'poli']);                                       
     });
 
     // ===== DOKTER =====

@@ -36,31 +36,32 @@ class AntreanController extends Controller
         return view('antrean.index', compact('antrean', 'dipanggil', 'daftarPoli', 'tanggal'));
     }
 
-    /** Pendaftaran yang belum punya nomor antrean. */
-    public function create()
-    {
-        $pendaftaran = DB::table('pendaftaran')
-            ->leftJoin('antrean', 'antrean.id_pendaftaran', '=', 'pendaftaran.id_pendaftaran')
-            ->join('user', 'pendaftaran.id_user', '=', 'user.id_user')
-            ->join('jadwal_dokter', 'pendaftaran.id_jadwal', '=', 'jadwal_dokter.id_jadwal')
-            ->join('dokter', 'jadwal_dokter.id_dokter', '=', 'dokter.id_dokter')
-            ->join('poli', 'jadwal_dokter.id_poli', '=', 'poli.id_poli')
-            ->whereNull('antrean.id_antrean')
-            ->whereDate('pendaftaran.tanggal_kunjungan', '>=', now()->toDateString())
-            ->orderBy('pendaftaran.tanggal_kunjungan')
-            ->orderBy('pendaftaran.id_pendaftaran')
-            ->select(
-                'pendaftaran.id_pendaftaran',
-                'pendaftaran.tanggal_kunjungan',
-                'pendaftaran.keluhan',
-                'user.nama as nama_pasien',
-                'dokter.nama_dokter',
-                'poli.nama_poli'
-            )
-            ->paginate(15);
+   
+   public function create()
+{
+    $pendaftaran = DB::table('pendaftaran')
+        ->leftJoin('antrean', 'antrean.id_pendaftaran', '=', 'pendaftaran.id_pendaftaran')
+        ->join('user', 'pendaftaran.id_user', '=', 'user.id_user')
+        ->join('jadwal_dokter', 'pendaftaran.id_jadwal', '=', 'jadwal_dokter.id_jadwal')
+        ->join('dokter', 'jadwal_dokter.id_dokter', '=', 'dokter.id_dokter')
+        ->join('user as user_dokter', 'dokter.id_user', '=', 'user_dokter.id_user')
+        ->join('poli', 'jadwal_dokter.id_poli', '=', 'poli.id_poli')
+        ->whereNull('antrean.id_antrean')
+        ->whereDate('pendaftaran.tanggal_kunjungan', '>=', today())
+        ->orderBy('pendaftaran.tanggal_kunjungan')
+        ->orderBy('pendaftaran.id_pendaftaran')
+        ->select(
+            'pendaftaran.id_pendaftaran',
+            'pendaftaran.tanggal_kunjungan',
+            'pendaftaran.keluhan',
+            'user.nama as nama_pasien',
+            'user_dokter.nama as nama_dokter',
+            'poli.nama_poli'
+        )
+        ->paginate(15);
 
-        return view('antrean.create', compact('pendaftaran'));
-    }
+    return view('antrean.create', compact('pendaftaran'));
+}
 
     /** Terbitkan nomor antrean. */
     public function store(Request $request)
