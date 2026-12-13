@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;     
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
@@ -23,6 +23,15 @@ class UserSeeder extends Seeder
                 'alamat' => 'Jl.Jawa No. 1',
                 'jenis_kelamin' => 'Laki-laki',
                 'role' => 'admin',
+            ],
+            [
+                'nama' => 'Siti',
+                'email' => 'pasien@gmail.com',
+                'password' => Hash::make('password'),
+                'no_telepon' => '081234567899',
+                'alamat' => 'Jl.Jawa No. 3',
+                'jenis_kelamin' => 'Perempuan',
+                'role' => 'pasien',
             ],
         ]);
     }

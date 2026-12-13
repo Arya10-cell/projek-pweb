@@ -2,46 +2,41 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Dokter as DokterModel;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class dokter extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Setiap dokter punya akun login (role dokter) + satu baris di tabel dokter.
+     * Password semua akun dokter: password
      */
     public function run(): void
     {
-        DB::table('dokter')->insert([
-            [
-                'nama_dokter' => 'Dr. Budi Santoso',
-                'spesialisasi' => 'Dokter Umum',
-                'no_telepon' => '081234567890',
-                'status' => 'aktif',
-                
-            ],
-            [
-                'nama_dokter' => 'Dr. Siti Aminah',
-                'spesialisasi' => 'Dokter Gigi',
-                'no_telepon' => '081234567891',
-                'status' => 'aktif',
-                
-            ],
-            [
-                'nama_dokter' => 'Dr. Andi Wijaya',
-                'spesialisasi' => 'Dokter Anak',
-                'no_telepon' => '081234567892',
-                'status' => 'aktif',
-                
-            ],
-            [
-                'nama_dokter' => 'Dr. Rina Pratiwi',
-                'spesialisasi' => 'Dokter Kandungan',
-                'no_telepon' => '081234567893',
-                'status' => 'nonaktif',
-                
-            ]
-        ]);
+        $daftar = [
+            ['Dr. Budi Santoso', 'dokter@gmail.com', 'Laki-laki', '081234567890', 'Dokter Umum', 'aktif'],
+            ['Dr. Siti Aminah', 'siti.dokter@gmail.com', 'Perempuan', '081234567891', 'Dokter Gigi', 'aktif'],
+            ['Dr. Andi Wijaya', 'andi.dokter@gmail.com', 'Laki-laki', '081234567892', 'Dokter Anak', 'aktif'],
+            ['Dr. Rina Pratiwi', 'rina.dokter@gmail.com', 'Perempuan', '081234567893', 'Dokter Kandungan', 'nonaktif'],
+        ];
+
+        foreach ($daftar as [$nama, $email, $jk, $telp, $spesialisasi, $status]) {
+            $user = User::create([
+                'nama' => $nama,
+                'email' => $email,
+                'password' => Hash::make('password'),
+                'no_telepon' => $telp,
+                'jenis_kelamin' => $jk,
+                'role' => 'dokter',
+            ]);
+
+            DokterModel::create([
+                'id_user' => $user->id_user,
+                'spesialisasi' => $spesialisasi,
+                'status' => $status,
+            ]);
+        }
     }
 }

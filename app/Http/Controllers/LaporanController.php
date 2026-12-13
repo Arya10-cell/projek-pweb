@@ -89,9 +89,11 @@ class LaporanController extends Controller
             ->when($poliId, fn ($q) => $q->where('id_poli', $poliId))
             ->when($hari, fn ($q) => $q->where('hari', $hari))
             ->when($search, function ($query, $search) {
-                $query->where('hari', 'like', "%{$search}%")
-                    ->orWhereHas('dokter', fn ($q) => $q->where('nama_dokter', 'like', "%{$search}%"))
-                    ->orWhereHas('poli', fn ($q) => $q->where('nama_poli', 'like', "%{$search}%"));
+                $query->where(function ($w) use ($search) {
+                    $w->where('hari', 'like', "%{$search}%")
+                        ->orWhereHas('dokter.user', fn ($q) => $q->where('nama', 'like', "%{$search}%"))
+                        ->orWhereHas('poli', fn ($q) => $q->where('nama_poli', 'like', "%{$search}%"));
+                });
             })
             ->get();
 

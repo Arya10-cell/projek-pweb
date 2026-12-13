@@ -57,6 +57,7 @@ class Antrean extends Model
             ->join('user', 'pendaftaran.id_user', '=', 'user.id_user')
             ->join('jadwal_dokter', 'pendaftaran.id_jadwal', '=', 'jadwal_dokter.id_jadwal')
             ->join('dokter', 'jadwal_dokter.id_dokter', '=', 'dokter.id_dokter')
+            ->join('user as user_dokter', 'dokter.id_user', '=', 'user_dokter.id_user')
             ->join('poli', 'jadwal_dokter.id_poli', '=', 'poli.id_poli')
             ->select(
                 'antrean.*',
@@ -64,7 +65,7 @@ class Antrean extends Model
                 'pendaftaran.tanggal_kunjungan',
                 'user.nama as nama_pasien',
                 'user.no_telepon as telepon_pasien',
-                'dokter.nama_dokter',
+                'user_dokter.nama as nama_dokter',
                 'poli.id_poli',
                 'poli.nama_poli',
                 'jadwal_dokter.jam_mulai',

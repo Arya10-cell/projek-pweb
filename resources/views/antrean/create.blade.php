@@ -51,14 +51,14 @@
                                 <td class="px-6 py-3.5 whitespace-nowrap">
                                     {{ \Carbon\Carbon::parse($p->tanggal_kunjungan)->translatedFormat('d M Y') }}
                                 </td>
-                                <td class="px-6 py-3.5 font-medium text-slate-900">{{ $p->pasien->nama ?? '-' }}</td>
-                                <td class="px-6 py-3.5">{{ $p->poli->nama_poli ?? '-' }}</td>
-                                <td class="px-6 py-3.5">{{ $p->dokter->nama ?? '-' }}</td>
+                                <td class="px-6 py-3.5 font-medium text-slate-900">{{ $p->nama_pasien ?? '-' }}</td>
+                                <td class="px-6 py-3.5">{{ $p->nama_poli ?? '-' }}</td>
+                                <td class="px-6 py-3.5">{{ $p->nama_dokter ?? '-' }}</td>
                                 <td class="px-6 py-3.5 text-slate-600 max-w-xs truncate" title="{{ $p->keluhan }}">{{ $p->keluhan ?: '-' }}</td>
                                 <td class="px-6 py-3.5 text-right">
                                     <form method="POST" action="{{ route('antrean.store') }}">
                                         @csrf
-                                        <input type="hidden" name="pendaftaran_id" value="{{ $p->id_pendaftaran }}">
+                                        <input type="hidden" name="id_pendaftaran" value="{{ $p->id_pendaftaran }}">
                                         <button type="submit"
                                                 class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
                                             Terbitkan

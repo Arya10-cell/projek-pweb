@@ -10,9 +10,8 @@ return new class extends Migration
     {
         Schema::create('dokter', function (Blueprint $table) {
             $table->id('id_dokter');
-            $table->string('nama_dokter');
+            $table->foreignId('id_user')->unique()->constrained('user', 'id_user')->cascadeOnDelete();
             $table->string('spesialisasi');
-            $table->string('no_telepon', 20)->nullable();
             $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
             $table->timestamps();
         });
