@@ -18,7 +18,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-base font-semibold text-slate-900">Jadwal Dokter Tersedia</h2>
 
-        <form action="{{ route('dashboard.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
+       <form action="{{ route('admin.dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2">
             @if ($search)
                 <input type="hidden" name="q" value="{{ $search }}">
             @endif
